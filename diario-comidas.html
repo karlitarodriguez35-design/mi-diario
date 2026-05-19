@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mi Diario de Comidas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{min-height:100vh;background:linear-gradient(135deg,#0f1923 0%,#1a2d1e 50%,#0f1923 100%);color:#e8dcc8;font-family:'Source Sans 3',sans-serif;}
+  .tf{font-family:'Playfair Display',serif;}
+  input,textarea,select{outline:none;font-family:'Source Sans 3',sans-serif;}
+  button{cursor:pointer;font-family:'Source Sans 3',sans-serif;}
+  .mc{transition:transform .15s ease;}
+  .mc:hover{transform:translateY(-2px);}
+  .sb{transition:all .15s ease;}
+  .sb:hover{transform:scale(1.05);}
+  textarea{resize:none;}
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-thumb{background:#3a5a3a;border-radius:2px;}
+  @keyframes fi{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+  .er{animation:fi .2s ease;}
+  @keyframes fadeout{0%{opacity:1;}80%{opacity:1;}100%{opacity:0;}}
+  .saved-badge{animation:fadeout 1.5s ease forwards;}
+  .wrap{max-width:640px;margin:0 auto;padding:28px 16px;}
+  .tabs{display:flex;gap:8px;margin-bottom:24px;background:#1e2e20;border-radius:12px;padding:4px;}
+  .tab{flex:1;padding:9px 0;border:none;border-radius:9px;font-size:13px;transition:all .15s ease;}
+  .tab.active{background:#3a6b3a;color:#e8dcc8;font-weight:600;}
+  .tab.inactive{background:transparent;color:#7a9470;}
+  .view{display:none;}
+  .view.active{display:block;}
+  .date-bar{display:flex;align-items:center;gap:12px;margin-bottom:22px;background:#1e2e20;border-radius:12px;padding:12px 16px;}
+  .add-box{background:#1e2e20;border-radius:14px;padding:16px;margin-bottom:22px;}
+  .meal-tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .meal-tab{padding:6px 12px;border-radius:20px;border:1.5px solid;font-size:13px;transition:all .15s;}
+  .meal-tab.active{border-color:#3a6b3a;background:#2a4a2a;color:#a8c5a0;}
+  .meal-tab.inactive{border-color:#2a4a2a;background:transparent;color:#7a9470;}
+  .input-row{display:flex;gap:8px;}
+  .food-input{flex:1;background:#243525;border:1.5px solid #2a4a2a;border-radius:10px;padding:10px 14px;color:#e8dcc8;font-size:14px;}
+  .add-btn{background:#3a6b3a;border:none;border-radius:10px;padding:10px 18px;color:#e8dcc8;font-size:15px;font-weight:600;}
+  .summary-bar{display:flex;justify-content:space-between;margin-bottom:10px;padding:0 4px;font-size:12px;color:#5a7a5a;letter-spacing:1px;text-transform:uppercase;}
+  .meal-cards{display:flex;flex-direction:column;gap:12px;margin-bottom:24px;}
+  .meal-card{background:#1a2b1c;border-radius:14px;overflow:hidden;border:1px solid #253a27;}
+  .meal-header{padding:11px 16px;display:flex;align-items:center;gap:8px;}
+  .meal-header.has-entries{background:#1e3320;border-bottom:1px solid #253a27;}
+  .meal-header.empty{background:#182819;}
+  .meal-count{margin-left:auto;font-size:11px;color:#5a7a5a;background:#253a27;border-radius:10px;padding:2px 8px;}
+  .meal-empty{padding:12px 16px;font-size:13px;color:#3a5a3a;font-style:italic;}
+  .entries-list{padding:8px 0;}
+  .entry-row{display:flex;align-items:center;gap:8px;padding:7px 16px;}
+  .entry-dot{width:6px;height:6px;border-radius:50%;background:#3a6b3a;flex-shrink:0;}
+  .entry-text{flex:1;font-size:14px;color:#d4c8b4;}
+  .edit-input{flex:1;background:#243525;border:1px solid #3a6b3a;border-radius:7px;padding:5px 10px;color:#e8dcc8;font-size:13px;}
+  .btn-confirm{background:#3a6b3a;border:none;border-radius:6px;padding:4px 10px;color:#e8dcc8;font-size:12px;}
+  .btn-cancel{background:transparent;border:none;color:#7a9470;font-size:14px;}
+  .btn-edit{background:none;border:none;color:#5a7a5a;font-size:13px;padding:2px 6px;}
+  .btn-del{background:none;border:none;color:#6b3a3a;font-size:13px;padding:2px 6px;}
+  .symptoms-box{background:#1e1e2e;border-radius:14px;padding:18px 16px;border:1px solid #2e2a45;}
+  .symp-title{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .symp-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .symp-btn{padding:7px 13px;border-radius:20px;border:1.5px solid;font-size:13px;}
+  .symp-btn.active-bad{border-color:#6b3a6b;background:#3a2a4a;color:#c5a8e0;font-weight:600;}
+  .symp-btn.active-good{border-color:#3a6b3a;background:#2a4a2a;color:#a8c5a0;font-weight:600;}
+  .symp-btn.inactive{border-color:#2a2a40;background:transparent;color:#7a7a9a;}
+  .notes-label{font-size:12px;color:#7a7a9a;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+  .notes-area{width:100%;background:#1a1a2e;border:1.5px solid #2e2a45;border-radius:10px;padding:10px 14px;color:#e8dcc8;font-size:14px;line-height:1.5;}
+  .history-list{display:flex;flex-direction:column;gap:14px;}
+  .hist-card{background:#1a2b1c;border-radius:14px;padding:14px 16px;border:1px solid #253a27;cursor:pointer;}
+  .hist-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .hist-count{font-size:12px;color:#5a7a5a;background:#253a27;border-radius:10px;padding:2px 9px;}
+  .hist-symp-row{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;}
+  .hist-symp-tag{font-size:12px;padding:2px 9px;border-radius:10px;}
+  .hist-notes{font-size:12px;color:#5a5a7a;font-style:italic;margin-top:4px;}
+  .summary-section{display:flex;flex-direction:column;gap:16px;}
+  .month-sel{display:flex;align-items:center;gap:12px;margin-bottom:24px;background:#1e2e20;border-radius:12px;padding:12px 16px;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .stat-card{border-radius:12px;padding:14px 10px;text-align:center;border:1px solid #253a27;}
+  .stat-num{font-size:28px;font-weight:700;font-family:'Playfair Display',serif;}
+  .stat-label{font-size:11px;color:#7a9470;margin-top:4px;line-height:1.3;}
+  .section-card{border-radius:14px;padding:16px;}
+  .section-head{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .bar-wrap{height:6px;border-radius:3px;overflow:hidden;margin-top:4px;}
+  .bar-fill{height:100%;border-radius:3px;}
+  .empty-msg{text-align:center;color:#5a7a5a;padding:48px 0;font-size:15px;font-style:italic;}
+  .footer{text-align:center;margin-top:32px;font-size:11px;color:#3a5a3a;letter-spacing:1px;}
+  .header-wrap{text-align:center;margin-bottom:28px;position:relative;}
+  .saved-badge{position:absolute;right:0;top:0;font-size:12px;color:#5a9a5a;background:#1e3320;border-radius:8px;padding:4px 10px;border:1px solid #3a6b3a;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header-wrap">
+    <div class="tf" style="font-size:30px;font-weight:700;color:#a8c5a0;letter-spacing:1px;">🍽 Mi Diario de Comidas</div>
+    <div style="font-size:13px;color:#7a9470;margin-top:4px;letter-spacing:2px;text-transform:uppercase;">Registro diario</div>
+    <div id="savedBadge" style="display:none;" class="saved-badge">✓ Guardado</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchView('day')">📅 Hoy</button>
+    <button class="tab inactive" onclick="switchView('history')">📖 Historial</button>
+    <button class="tab inactive" onclick="switchView('summary')">📊 Resumen</button>
+  </div>
+
+  <!-- DAY VIEW -->
+  <div id="view-day" class="view active">
+    <div class="date-bar">
+      <div style="font-size:13px;color:#7a9470;text-transform:uppercase;letter-spacing:1px;">Fecha</div>
+      <input type="date" id="dateInput" style="background:transparent;border:none;color:#a8c5a0;font-size:15px;cursor:pointer;flex:1;" oninput="onDateChange()"/>
+      <div id="dateLabel" style="font-size:13px;color:#5a7a5a;"></div>
+    </div>
+
+    <div class="add-box">
+      <div style="font-size:12px;color:#7a9470;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Agregar comida</div>
+      <div class="meal-tabs" id="mealTabs"></div>
+      <div class="input-row">
+        <input class="food-input" id="foodInput" placeholder="Ej: Arroz con pollo, ensalada..." onkeydown="if(event.key==='Enter')addEntry()"/>
+        <button class="add-btn" onclick="addEntry()">+</button>
+      </div>
+    </div>
+
+    <div class="summary-bar">
+      <span>Registro del día</span>
+      <span id="totalCount">0 registros</span>
+    </div>
+
+    <div class="meal-cards" id="mealCards"></div>
+
+    <div class="symptoms-box">
+      <div class="symp-title">
+        <span style="font-size:18px;">🩺</span>
+        <span class="tf" style="font-size:17px;color:#c5b8e0;font-weight:700;">¿Cómo me siento hoy?</span>
+      </div>
+      <div class="symp-btns" id="sympBtns"></div>
+      <div class="notes-label">Notas adicionales</div>
+      <textarea class="notes-area" id="notesArea" rows="3" placeholder="Ej: El dolor empezó después del almuerzo..." oninput="onNotesChange()"></textarea>
+    </div>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div id="view-history" class="view">
+    <div id="historyList"></div>
+  </div>
+
+  <!-- SUMMARY VIEW -->
+  <div id="view-summary" class="view">
+    <div class="month-sel">
+      <span style="font-size:16px;">📅</span>
+      <span style="font-size:13px;color:#7a9470;text-transform:uppercase;letter-spacing:1px;">Mes</span>
+      <select id="monthSelect" onchange="renderSummary()" style="flex:1;background:#1e2e20;border:none;color:#a8c5a0;font-size:15px;cursor:pointer;"></select>
+    </div>
+    <div id="summaryContent"></div>
+  </div>
+
+  <div class="footer">💾 Guardado automáticamente en este dispositivo</div>
+</div>
+
+<script>
+const MEALS = ["Desayuno","Almuerzo","Cena","Merienda"];
+const MEAL_ICONS = {Desayuno:"🌅",Almuerzo:"☀️",Cena:"🌙",Merienda:"🍎"};
+const SYMPTOMS = [
+  {key:"gases",label:"Gases",icon:"💨"},
+  {key:"dolor",label:"Dolor",icon:"😣"},
+  {key:"diarrea",label:"Diarrea",icon:"🚽"},
+  {key:"nausea",label:"Náusea",icon:"🤢"},
+  {key:"acidez",label:"Acidez",icon:"🔥"},
+  {key:"hinchazon",label:"Hinchazón",icon:"🫧"},
+  {key:"estrenimiento",label:"Estreñimiento",icon:"😓"},
+  {key:"bien",label:"Me siento bien",icon:"😊"},
+];
+const MONTHS_ES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const STORAGE_KEY = "diario_comidas_v1";
+
+let records = {};
+let selectedDate = todayStr();
+let selectedMeal = "Desayuno";
+let editingId = null;
+let currentView = "day";
+let savedTimer = null;
+
+function todayStr() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+}
+
+function formatDate(dateStr) {
+  const [y,m,d] = dateStr.split("-").map(Number);
+  const date = new Date(y,m-1,d);
+  const days = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+  return `${days[date.getDay()]}, ${d} de ${MONTHS_ES[m-1]}`;
+}
+
+function loadRecords() {
+  try { const r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : {}; } catch { return {}; }
+}
+
+function saveRecords() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch {}
+  showSaved();
+}
+
+function showSaved() {
+  const b = document.getElementById("savedBadge");
+  b.style.display = "block";
+  b.style.animation = "none";
+  void b.offsetWidth;
+  b.style.animation = "fadeout 1.5s ease forwards";
+  if (savedTimer) clearTimeout(savedTimer);
+  savedTimer = setTimeout(() => { b.style.display = "none"; }, 1600);
+}
+
+function getDayData() {
+  return records[selectedDate] || {};
+}
+function getDayMeals() { return getDayData().meals || {}; }
+function getDaySymptoms() { return getDayData().symptoms || {active:[],notes:""}; }
+
+function updateDayMeals(meals) {
+  records[selectedDate] = { ...getDayData(), meals };
+  saveRecords();
+}
+function updateDaySymptoms(symptoms) {
+  records[selectedDate] = { ...getDayData(), symptoms };
+  saveRecords();
+}
+
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(el => { el.classList.remove("active"); el.classList.add("inactive"); });
+  document.getElementById("view-"+v).classList.add("active");
+  const tabs = ["day","history","summary"];
+  document.querySelectorAll(".tab")[tabs.indexOf(v)].classList.add("active");
+  document.querySelectorAll(".tab")[tabs.indexOf(v)].classList.remove("inactive");
+  if (v === "history") renderHistory();
+  if (v === "summary") { renderMonthSelect(); renderSummary(); }
+}
+
+function onDateChange() {
+  selectedDate = document.getElementById("dateInput").value;
+  document.getElementById("dateLabel").textContent = formatDate(selectedDate);
+  renderDayView();
+}
+
+function renderMealTabs() {
+  const el = document.getElementById("mealTabs");
+  el.innerHTML = MEALS.map(m => `
+    <button class="meal-tab ${m===selectedMeal?"active":"inactive"}" onclick="selectMeal('${m}')">
+      ${MEAL_ICONS[m]} ${m}
+    </button>`).join("");
+}
+
+function selectMeal(m) {
+  selectedMeal = m;
+  renderMealTabs();
+}
+
+function addEntry() {
+  const inp = document.getElementById("foodInput");
+  const text = inp.value.trim();
+  if (!text) return;
+  const meals = getDayMeals();
+  const prev = meals[selectedMeal] || [];
+  meals[selectedMeal] = [...prev, {id: Date.now(), text}];
+  updateDayMeals(meals);
+  inp.value = "";
+  renderMealCards();
+}
+
+function deleteEntry(meal, id) {
+  const meals = getDayMeals();
+  meals[meal] = (meals[meal]||[]).filter(e => e.id !== id);
+  updateDayMeals(meals);
+  renderMealCards();
+}
+
+function startEdit(meal, id, text) {
+  editingId = {meal, id};
+  renderMealCards();
+  const inp = document.getElementById("editInput_"+id);
+  if (inp) { inp.value = text; inp.focus(); }
+}
+
+function saveEdit(meal, id) {
+  const inp = document.getElementById("editInput_"+id);
+  if (!inp || !inp.value.trim()) return;
+  const meals = getDayMeals();
+  meals[meal] = (meals[meal]||[]).map(e => e.id===id ? {...e,text:inp.value.trim()} : e);
+  updateDayMeals(meals);
+  editingId = null;
+  renderMealCards();
+}
+
+function cancelEdit() { editingId = null; renderMealCards(); }
+
+function renderMealCards() {
+  const meals = getDayMeals();
+  let total = 0;
+  Object.values(meals).forEach(arr => total += arr?.length||0);
+  document.getElementById("totalCount").textContent = `${total} ${total===1?"registro":"registros"}`;
+
+  const el = document.getElementById("mealCards");
+  el.innerHTML = MEALS.map(meal => {
+    const entries = meals[meal] || [];
+    const headerClass = entries.length ? "meal-header has-entries" : "meal-header empty";
+    const countBadge = entries.length ? `<span class="meal-count">${entries.length}</span>` : "";
+    const body = entries.length === 0
+      ? `<div class="meal-empty">Sin registros aún...</div>`
+      : `<div class="entries-list">${entries.map(e => {
+          const isEditing = editingId && editingId.meal===meal && editingId.id===e.id;
+          if (isEditing) {
+            return `<div class="entry-row er">
+              <span class="entry-dot"></span>
+              <input class="edit-input" id="editInput_${e.id}" value="${e.text.replace(/"/g,'&quot;')}" onkeydown="if(event.key==='Enter')saveEdit('${meal}',${e.id})"/>
+              <button class="btn-confirm" onclick="saveEdit('${meal}',${e.id})">✓</button>
+              <button class="btn-cancel" onclick="cancelEdit()">✕</button>
+            </div>`;
+          }
+          return `<div class="entry-row er">
+            <span class="entry-dot"></span>
+            <span class="entry-text">${e.text}</span>
+            <button class="btn-edit" onclick="startEdit('${meal}',${e.id},'${e.text.replace(/'/g,"\\'")}')">✏️</button>
+            <button class="btn-del" onclick="deleteEntry('${meal}',${e.id})">🗑</button>
+          </div>`;
+        }).join("")}</div>`;
+    return `<div class="meal-card mc">
+      <div class="${headerClass}">
+        <span style="font-size:16px;">${MEAL_ICONS[meal]}</span>
+        <span class="tf" style="font-size:16px;color:#a8c5a0;font-weight:700;">${meal}</span>
+        ${countBadge}
+      </div>
+      ${body}
+    </div>`;
+  }).join("");
+}
+
+function renderSymptoms() {
+  const symp = getDaySymptoms();
+  const active = symp.active || [];
+  const el = document.getElementById("sympBtns");
+  el.innerHTML = SYMPTOMS.map(s => {
+    const isActive = active.includes(s.key);
+    const isBien = s.key === "bien";
+    let cls = isActive ? (isBien ? "symp-btn active-good" : "symp-btn active-bad") : "symp-btn inactive";
+    return `<button class="sb ${cls}" onclick="toggleSymptom('${s.key}')">${s.icon} ${s.label}</button>`;
+  }).join("");
+  document.getElementById("notesArea").value = symp.notes || "";
+}
+
+function toggleSymptom(key) {
+  const symp = getDaySymptoms();
+  const active = symp.active || [];
+  symp.active = active.includes(key) ? active.filter(k=>k!==key) : [...active,key];
+  updateDaySymptoms(symp);
+  renderSymptoms();
+}
+
+function onNotesChange() {
+  const symp = getDaySymptoms();
+  symp.notes = document.getElementById("notesArea").value;
+  updateDaySymptoms(symp);
+}
+
+function renderDayView() {
+  document.getElementById("dateLabel").textContent = formatDate(selectedDate);
+  renderMealTabs();
+  renderMealCards();
+  renderSymptoms();
+}
+
+function renderHistory() {
+  const dates = Object.keys(records).filter(d => {
+    const dr = records[d];
+    return Object.values(dr.meals||{}).some(a=>a?.length>0) || (dr.symptoms?.active?.length>0) || dr.symptoms?.notes;
+  }).sort((a,b) => b.localeCompare(a));
+
+  const el = document.getElementById("historyList");
+  if (!dates.length) { el.innerHTML = `<div class="empty-msg">Aún no hay registros guardados.</div>`; return; }
+
+  el.innerHTML = `<div class="history-list">${dates.map(date => {
+    const dr = records[date];
+    const meals = dr.meals||{}, symp = dr.symptoms||{};
+    const count = Object.values(meals).reduce((a,arr)=>a+(arr?.length||0),0);
+    const activeSymp = symp.active||[];
+    const mealRows = MEALS.map(meal => {
+      const entries = meals[meal]||[];
+      if (!entries.length) return "";
+      return `<div style="font-size:13px;color:#7a9470;">${MEAL_ICONS[meal]} <span style="color:#a8c5a0;">${meal}:</span> <span style="color:#c8bca8;">${entries.map(e=>e.text).join(", ")}</span></div>`;
+    }).join("");
+    const sympTags = activeSymp.length ? `<div class="hist-symp-row">${activeSymp.map(key=>{
+      const s = SYMPTOMS.find(s=>s.key===key);
+      if(!s)return"";
+      const bg = key==="bien"?"#2a4a2a":"#3a2a4a", col = key==="bien"?"#a8c5a0":"#c5a8e0";
+      return `<span class="hist-symp-tag" style="background:${bg};color:${col};">${s.icon} ${s.label}</span>`;
+    }).join("")}</div>` : "";
+    const noteLine = symp.notes ? `<div class="hist-notes">📝 ${symp.notes.length>80?symp.notes.slice(0,80)+"...":symp.notes}</div>` : "";
+    return `<div class="hist-card" onclick="goToDate('${date}')">
+      <div class="hist-header">
+        <div class="tf" style="font-size:15px;color:#a8c5a0;font-weight:700;">${formatDate(date)}</div>
+        <div class="hist-count">${count} ${count===1?"alimento":"alimentos"}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;">${mealRows}${sympTags}${noteLine}</div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
+function goToDate(date) {
+  selectedDate = date;
+  document.getElementById("dateInput").value = date;
+  switchView("day");
+  renderDayView();
+}
+
+function renderMonthSelect() {
+  const months = new Set(Object.keys(records).map(d=>d.slice(0,7)));
+  const n = new Date();
+  const current = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}`;
+  months.add(current);
+  const sorted = [...months].sort((a,b)=>b.localeCompare(a));
+  const sel = document.getElementById("monthSelect");
+  const currentVal = sel.value || current;
+  sel.innerHTML = sorted.map(m => {
+    const [y,mo] = m.split("-").map(Number);
+    return `<option value="${m}" ${m===currentVal?"selected":""}>${MONTHS_ES[mo-1]} ${y}</option>`;
+  }).join("");
+}
+
+function renderSummary() {
+  const summaryMonth = document.getElementById("monthSelect").value;
+  if (!summaryMonth) return;
+  const [y,m] = summaryMonth.split("-").map(Number);
+  const days = Object.keys(records).filter(d=>d.startsWith(summaryMonth));
+  const foodFreq={}, mealFreq={Desayuno:0,Almuerzo:0,Cena:0,Merienda:0}, symptomFreq={};
+  let daysWithSymptoms=0, daysWithoutSymptoms=0, daysRecorded=0;
+
+  for (const d of days) {
+    const dr = records[d];
+    const meals=dr.meals||{}, symptoms=dr.symptoms||{};
+    let hasAnyMeal=false;
+    for (const meal of MEALS) {
+      const entries=meals[meal]||[];
+      if (entries.length) {
+        hasAnyMeal=true; mealFreq[meal]+=entries.length;
+        for (const e of entries) { const k=e.text.trim().toLowerCase(); foodFreq[k]=(foodFreq[k]||0)+1; }
+      }
+    }
+    const active=symptoms.active||[];
+    const realSymp=active.filter(k=>k!=="bien");
+    if (realSymp.length>0) daysWithSymptoms++;
+    else if (hasAnyMeal||active.includes("bien")) daysWithoutSymptoms++;
+    for (const k of active) symptomFreq[k]=(symptomFreq[k]||0)+1;
+    if (hasAnyMeal||active.length>0||symptoms.notes) daysRecorded++;
+  }
+
+  const topFoods=Object.entries(foodFreq).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const topSymptoms=Object.entries(symptomFreq).sort((a,b)=>b[1]-a[1]);
+  const el=document.getElementById("summaryContent");
+
+  if (daysRecorded===0) { el.innerHTML=`<div class="empty-msg">No hay registros para ${MONTHS_ES[m-1]}.</div>`; return; }
+
+  const statCards = [
+    {label:"Días registrados",value:daysRecorded,icon:"📋",color:"#a8c5a0",bg:"#1e3320"},
+    {label:"Días con síntomas",value:daysWithSymptoms,icon:"🤒",color:"#e0a8c5",bg:"#3a1e2e"},
+    {label:"Días sin síntomas",value:daysWithoutSymptoms,icon:"😊",color:"#a8c5a0",bg:"#1e3320"},
+  ].map(c=>`<div class="stat-card" style="background:${c.bg};">
+    <div style="font-size:22px;">${c.icon}</div>
+    <div class="stat-num tf" style="color:${c.color};">${c.value}</div>
+    <div class="stat-label">${c.label}</div>
+  </div>`).join("");
+
+  const maxSymp = topSymptoms[0]?.[1]||1;
+  const sympRows = topSymptoms.map(([key,count])=>{
+    const s=SYMPTOMS.find(s=>s.key===key); if(!s)return"";
+    const isBien=key==="bien", pct=Math.round((count/maxSymp)*100);
+    const col=isBien?"#a8c5a0":"#c5a8e0";
+    const bar=isBien?"linear-gradient(90deg,#3a6b3a,#5a9a5a)":"linear-gradient(90deg,#6b3a6b,#9a5a9a)";
+    return `<div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:13px;color:${col};">${s.icon} ${s.label}</span>
+        <span style="font-size:13px;color:#7a7a9a;">${count} ${count===1?"día":"días"}</span>
+      </div>
+      <div class="bar-wrap" style="background:#2a2a40;"><div class="bar-fill" style="width:${pct}%;background:${bar};"></div></div>
+    </div>`;
+  }).join("");
+
+  const foodRows = topFoods.map(([food,count],i)=>`
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:12px;color:#5a7a5a;width:20px;text-align:center;font-weight:700;">#${i+1}</span>
+      <span style="flex:1;font-size:14px;color:#d4c8b4;text-transform:capitalize;">${food}</span>
+      <span style="font-size:12px;color:#7a9470;background:#253a27;border-radius:10px;padding:2px 9px;">${count}x</span>
+    </div>`).join("");
+
+  const maxMeal = Math.max(...Object.values(mealFreq),1);
+  const mealRows = MEALS.map(meal=>{
+    const count=mealFreq[meal]||0, pct=Math.round((count/maxMeal)*100);
+    return `<div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:13px;color:#a8c5a0;">${MEAL_ICONS[meal]} ${meal}</span>
+        <span style="font-size:13px;color:#7a9470;">${count} ${count===1?"registro":"registros"}</span>
+      </div>
+      <div class="bar-wrap" style="background:#253a27;"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#3a6b3a,#6a9b6a);"></div></div>
+    </div>`;
+  }).join("");
+
+  el.innerHTML = `<div class="summary-section">
+    <div class="tf" style="font-size:22px;color:#a8c5a0;font-weight:700;text-align:center;margin-bottom:4px;">Resumen de ${MONTHS_ES[m-1]} ${y}</div>
+    <div class="stat-grid">${statCards}</div>
+    ${topSymptoms.length?`<div class="section-card" style="background:#1e1e2e;border:1px solid #2e2a45;">
+      <div class="section-head"><span style="font-size:16px;">🩺</span><span class="tf" style="font-size:16px;color:#c5b8e0;font-weight:700;">Síntomas del mes</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">${sympRows}</div>
+    </div>`:""}
+    ${topFoods.length?`<div class="section-card" style="background:#1a2b1c;border:1px solid #253a27;">
+      <div class="section-head"><span style="font-size:16px;">🏆</span><span class="tf" style="font-size:16px;color:#a8c5a0;font-weight:700;">Alimentos más frecuentes</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">${foodRows}</div>
+    </div>`:""}
+    <div class="section-card" style="background:#1a2b1c;border:1px solid #253a27;">
+      <div class="section-head"><span style="font-size:16px;">📊</span><span class="tf" style="font-size:16px;color:#a8c5a0;font-weight:700;">Registros por tiempo de comida</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">${mealRows}</div>
+    </div>
+  </div>`;
+}
+
+// INIT
+records = loadRecords();
+document.getElementById("dateInput").value = selectedDate;
+document.getElementById("dateLabel").textContent = formatDate(selectedDate);
+renderDayView();
+</script>
+</body>
+</html>
